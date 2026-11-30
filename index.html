@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ريفوكس">
+<meta name="theme-color" content="#0F766E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>ريفوكس – RIVOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F9F8,#0E1513);--card:light-dark(#fff,#17211E);--ink:light-dark(#0F172A,#E8EEEC);--mute:light-dark(#475569,#9FB0AB);--line:light-dark(#E2E8F0,#26322E);--acc:#0F766E;--soft:light-dark(#E6F4F1,#143A35);--warn:#C2551F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Arabic',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,label.btn{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,label.btn:focus-within{outline:3px solid #2E7DD7;outline-offset:2px}
+.wrap{max-width:480px;margin:0 auto;padding:22px 18px 90px}
+h1{font-size:26px;margin:0;line-height:1.2}h2{font-size:16px;margin:20px 0 8px}
+.sub{color:var(--mute);font-size:13px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;width:100%;margin-top:12px;cursor:pointer}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;width:100%;margin-top:10px}
+.btn[disabled]{opacity:.5}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:26px;background:#fff;color:#1F1F1F;border:1px solid #747775;font-weight:600;width:100%;margin-top:12px}
+.gbtn b{color:#4285F4;font-size:20px}
+.pill{font-size:12px;font-weight:600;background:var(--soft);color:var(--acc);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.big{width:200px;height:200px;border-radius:50%;background:var(--acc);color:#fff;margin:26px auto 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 34px rgba(15,118,110,.35);cursor:pointer}
+.big b{font-size:22px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.tab{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px;white-space:nowrap;flex:none}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.th{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:3px solid transparent;background:var(--line)}
+.th.keep{border-color:var(--acc)}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;bottom:5px;left:5px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px}
+.best{position:absolute;top:5px;left:5px;font-size:10px;background:#FACC15;color:#422006;padding:1px 6px;border-radius:6px}
+.size{position:absolute;bottom:5px;right:5px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px;border-radius:6px}
+.foot{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+.foot>div{max-width:480px;margin:0 auto}
+.row{display:flex;align-items:center;gap:10px}
+input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;margin-top:6px}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.num{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="foot hide" id="foot"><div id="footIn"></div></div>
+<script>
+{
+const CLIENT_ID = '243721301344-kr3sana9gp9hlig2as9fmjnkgh2aoocq.apps.googleusercontent.com';
+const APK_URL = 'https://github.com/teamnewai/rivox/releases/latest/download/rivox.apk';
+const app = document.getElementById('app'), foot = document.getElementById('foot'), footIn = document.getElementById('footIn');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = b => b >= 1073741824 ? (b/1073741824).toFixed(1)+' جيجا' : b >= 1048576 ? Math.round(b/1048576)+' ميجا' : Math.round(b/1024)+' ك.ب';
+const isAndroid = /android/i.test(navigator.userAgent);
+const S = {view:'home', token:null, email:'', items:[], cat:'dup', prog:0, msg:'', saved:0, failed:0};
+const CATS = {dup:['مكررة','نسخ متطابقة — نبقي وحدة'], similar:['متشابهة','أبقينا الأفضل ⭐'], blurry:['مهزوزة','قد تكون مهزوزة أو مظلمة'], shot:['لقطات شاشة','لقطات شاشة'], big:['فيديو كبير','أكبر من 50 ميجا'], rest:['الباقي','ملفات عادية — نحفظها بس']};
+
+/* ---------- Google Drive (only files this site creates) ---------- */
+let tokenClient;
+function signIn(){
+  return new Promise((res, rej) => {
+    if (!window.google?.accounts?.oauth2) return rej('gsi');
+    tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({client_id: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file', callback: ()=>{}});
+    tokenClient.callback = r => r.error ? rej(r.error) : (S.token = r.access_token, res());
+    tokenClient.requestAccessToken();
+  });
+}
+async function g(url, opt={}){
+  const r = await fetch(url, {...opt, headers:{Authorization:'Bearer '+S.token, ...(opt.headers||{})}});
+  if (!r.ok) throw new Error(r.status+' '+await r.text());
+  return r;
+}
+const folderCache = {};
+async function folder(name, parent){
+  const key = (parent||'root')+'/'+name;
+  if (folderCache[key]) return folderCache[key];
+  const q = `name='${name.replace(/'/g,"\\'")}' and mimeType='application/vnd.google-apps.folder' and trashed=false` + (parent ? ` and '${parent}' in parents` : '');
+  const l = await (await g('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+encodeURIComponent(q))).json();
+  let id = l.files?.[0]?.id;
+  if (!id) {
+    const body = {name, mimeType:'application/vnd.google-apps.folder', ...(parent ? {parents:[parent]} : {})};
+    id = (await (await g('https://www.googleapis.com/drive/v3/files?fields=id', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})).json()).id;
+  }
+  return folderCache[key] = id;
+}
+async function dir(parts){ let id = await folder('ريفوكس'); for (const p of parts) id = await folder(p, id); return id; }
+function pathFor(it){
+  const y = String(new Date(it.file.lastModified).getFullYear());
+  if (it.cat === 'shot') return ['لقطات الشاشة'];
+  return it.video ? ['الفيديو', y] : ['الصور', y];
+}
+async function upload(it){
+  const parent = await dir(pathFor(it));
+  const meta = {name: it.file.name, parents:[parent], createdTime: new Date(it.file.lastModified).toISOString()};
+  const start = await g('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size', {method:'POST', headers:{'Content-Type':'application/json','X-Upload-Content-Type': it.file.type||'application/octet-stream'}, body: JSON.stringify(meta)});
+  const loc = start.headers.get('Location');
+  const r = await fetch(loc, {method:'PUT', body: it.file});
+  if (!r.ok) throw new Error('upload '+r.status);
+  const j = await r.json();
+  return j.id && (!j.size || +j.size === it.file.size);
+}
+async function quota(){
+  const j = await (await g('https://www.googleapis.com/drive/v3/about?fields=storageQuota,user(emailAddress)')).json();
+  S.email = j.user?.emailAddress || '';
+  return [+(j.storageQuota?.usage||0), +(j.storageQuota?.limit||0)];
+}
+
+async function listAll(){
+  const roots = await (await g('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+encodeURIComponent("name='ريفوكس' and mimeType='application/vnd.google-apps.folder' and trashed=false"))).json();
+  const out = [];
+  async function walk(id, top, sub){
+    let page='';
+    do {
+      const r = await (await g('https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=nextPageToken,files(id,name,mimeType,size,createdTime)&q='+encodeURIComponent(`'${id}' in parents and trashed=false`)+(page?'&pageToken='+page:''))).json();
+      for (const f of r.files||[]){
+        if (f.mimeType==='application/vnd.google-apps.folder') await walk(f.id, top||f.name, top ? (sub||f.name) : '');
+        else out.push({...f, size:+(f.size||0), top, sec: sub ? top+' '+sub : (top||'ملفات أخرى')});
+      }
+      page = r.nextPageToken||'';
+    } while(page);
+  }
+  for (const r of roots.files||[]) await walk(r.id,'','');
+  return out;
+}
+async function restore(){
+  if (!S.token){ try { await signIn(); } catch(e){ alertBox('ما تم الدخول، حاول مرة ثانية.'); return; } }
+  S.view='restore'; S.rfiles=null; S.rall=null; S.rsel=new Set(); S.rbatch=[]; S.rdone=0; render();
+  try { S.rall = (await listAll()).filter(f=>f.top!=='جهات الاتصال'); } catch(e){ S.rall=[]; S.alert='ما قدرنا نوصل لحسابك.'; }
+  render();
+}
+async function nextBatch(){
+  const batch = S.rfiles.slice(S.rdone, S.rdone+10);
+  S.rbusy=true; render();
+  const files=[];
+  for (const f of batch){ try { const b = await (await g(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).blob(); files.push(new File([b], f.name, {type:f.mimeType})); } catch(e){} }
+  S.rbatch=files; S.rbusy=false; render();
+}
+async function shareBatch(){
+  try { await navigator.share({files:S.rbatch}); S.rdone += S.rbatch.length; S.rbatch=[]; } catch(e){ if (e.name!=='AbortError') S.alert='جهازك ما يدعم الحفظ المباشر. افتح Google Drive ← مجلد ريفوكس ونزّلها من هناك.'; }
+  render();
+}
+
+/* ---------- Analysis (inside the phone's browser) ---------- */
+function loadImg(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), i=new Image(); i.onload=()=>res([i,u]); i.onerror=()=>{URL.revokeObjectURL(u);rej()}; i.src=u; }); }
+function pixels(img, w, h){ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,0,0,w,h); const d=x.getImageData(0,0,w,h).data, g=new Float32Array(w*h); for(let i=0;i<w*h;i++) g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114; return g; }
+function dhash(img){ const p=pixels(img,9,8); let h=''; for(let y=0;y<8;y++) for(let x=0;x<8;x++) h+=p[y*9+x]>p[y*9+x+1]?'1':'0'; return h; }
+function blur(img){ const p=pixels(img,64,64), v=[]; for(let y=1;y<63;y++) for(let x=1;x<63;x++){ const i=y*64+x; v.push(4*p[i]-p[i-1]-p[i+1]-p[i-64]-p[i+64]); } const m=v.reduce((a,b)=>a+b,0)/v.length; return v.reduce((a,b)=>a+(b-m)**2,0)/v.length; }
+const ham = (a,b) => { let c=0; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) c++; return c; };
+async function sha(file){ const b = await crypto.subtle.digest('SHA-256', await file.arrayBuffer()); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+
+async function analyze(files){
+  S.view='scan'; S.items=[]; render();
+  const items = [];
+  let n=0;
+  for (const file of files){
+    n++; S.msg = `نحلل ${n} من ${files.length}…`; render();
+    const video = file.type.startsWith('video');
+    const it = {file, video, url: URL.createObjectURL(file), cat:'rest', remove:false, best:false};
+    if (!video){
+      try { const [img,u] = await loadImg(file); it.w=img.naturalWidth; it.h=img.naturalHeight; it.hash=dhash(img); it.blur=blur(img); URL.revokeObjectURL(u);} catch(e){}
+      it.shot = /png/i.test(file.type) && it.w && it.h && Math.abs(it.w/it.h - screen.width/screen.height) < .02 || /screenshot|لقطة/i.test(file.name);
+    }
+    items.push(it);
+  }
+  // exact duplicates (same size, then same SHA-256)
+  S.msg='نلقط المكرر…'; render();
+  const bySize = {};
+  items.forEach(i => (bySize[i.file.size] ||= []).push(i));
+  for (const g of Object.values(bySize).filter(g=>g.length>1)){
+    const byHash = {};
+    for (const i of g) (byHash[await sha(i.file)] ||= []).push(i);
+    for (const d of Object.values(byHash).filter(d=>d.length>1)) d.forEach((i,k)=>{ i.cat='dup'; i.best=k===0; i.remove=k!==0; });
+  }
+  // similar: close in time + near fingerprint
+  S.msg='نلقط المتشابه…'; render();
+  const imgs = items.filter(i=>!i.video && i.hash && i.cat==='rest' && !i.shot).sort((a,b)=>a.file.lastModified-b.file.lastModified);
+  for (let s=0; s<imgs.length;){
+    const grp=[imgs[s]]; let j=s+1;
+    while (j<imgs.length && imgs[j].file.lastModified-grp[grp.length-1].file.lastModified<=90000 && ham(imgs[j].hash,grp[grp.length-1].hash)<=8){ grp.push(imgs[j]); j++; }
+    if (grp.length>1){ grp.sort((a,b)=>b.blur-a.blur).forEach((i,k)=>{ i.cat='similar'; i.best=k===0; i.remove=k!==0; }); }
+    s=j;
+  }
+  for (const i of items){
+    if (i.cat!=='rest') continue;
+    if (i.shot){ i.cat='shot'; i.remove=true; }
+    else if (i.video && i.file.size>50*1048576){ i.cat='big'; i.remove=true; }
+    else if (!i.video && i.blur!==undefined && i.blur<35){ i.cat='blurry'; i.remove=true; }
+  }
+  S.items = items;
+  S.cat = Object.keys(CATS).find(c=>items.some(i=>i.cat===c)) || 'rest';
+  S.view='review'; render();
+}
+
+async function save(){
+  if (!S.token){ try { await signIn(); } catch(e){ alertBox('ما تم ربط Google Drive. حاول مرة ثانية.'); return; } }
+  const list = S.items;
+  const need = list.reduce((a,i)=>a+i.file.size,0);
+  try { const [u,l] = await quota(); if (l && l-u < need){ alertBox(`مساحة Google Drive ما تكفي: باقي ${fmt(l-u)} ونحتاج ${fmt(need)}.`); return; } } catch(e){}
+  S.view='upload'; S.prog=0; S.saved=0; S.failed=0; render();
+  for (let k=0;k<list.length;k++){
+    S.msg=`نرفع ${k+1} من ${list.length}…`; S.prog=Math.round(k/list.length*100); render();
+    try { (await upload(list[k])) ? (list[k].ok=true, S.saved++) : S.failed++; } catch(e){ S.failed++; }
+  }
+  S.view='done'; render();
+}
+function alertBox(t){ S.alert=t; render(); }
+
+/* ---------- Vault (encrypted in this browser with your own password) ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+async function key(pass, salt){ const k = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, k, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']); }
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))), unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function vaultSave(){ const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)); const k=await key(S.vpass,salt); const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(S.vault))); try{ localStorage.setItem('rivox-vault', JSON.stringify({s:b64(salt),i:b64(iv),c:b64(ct)})); }catch(e){} }
+async function vaultOpen(pass){ let raw=null; try{ raw=localStorage.getItem('rivox-vault'); }catch(e){} if(!raw){ S.vault=[]; S.vpass=pass; await vaultSave(); return true; } const o=JSON.parse(raw); try{ const k=await key(pass,unb64(o.s)); S.vault=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},k,unb64(o.c)))); S.vpass=pass; return true; }catch(e){ return false; } }
+
+/* ---------- Views ---------- */
+const nav = () => `<div class="row" style="justify-content:space-around;margin-top:22px;font-size:13px">
+  <button data-v="home" class="${S.view==='home'?'pill':''}">الرئيسية</button><button data-v="vault" class="${S.view==='vault'?'pill':''}">الخزنة</button><button data-v="about" class="${S.view==='about'?'pill':''}">عن ريفوكس</button></div>`;
+const V = {
+home: () => `<div class="row"><h1 style="flex:1">ريفوكس</h1><span class="pill">${S.token ? (esc(S.email)||'Google متصل') : 'غير متصل'}</span></div>
+  <div class="sub">جوالك فاضي… وملفاتك بأمان في حسابك</div>
+  ${isAndroid ? `<a class="card row" href="${APK_URL}" style="text-decoration:none;color:inherit;border:2px solid var(--acc)"><b style="flex:1">عندك أندرويد؟ نزّل التطبيق الكامل</b><span class="pill">تنزيل</span></a>` : ''}
+  ${S.token ? '' : `<button class="gbtn" data-google><b>G</b>المتابعة مع Google</button><div class="note">نحفظ ملفاتك في Google Drive حقك — نشوف الملفات اللي يحفظها التطبيق بس</div>`}
+  <label class="big" for="pick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><b>فضّي جوالي</b><span style="font-size:12px;opacity:.9">اختر صورك</span></label>
+  <input id="pick" type="file" accept="image/*,video/*" multiple class="hide">
+  <button class="btn2" data-restore>استرجع ملفاتي للجوال</button>
+  <div class="card"><b>كيف يشتغل على الآيفون؟</b>
+   <div class="step"><span class="num">1</span><span>اضغط الزر واختر الصور والفيديو (تقدر تختار الكل)</span></div>
+   <div class="step"><span class="num">2</span><span>نلقط المكرر والمتشابه والمهزوز ولقطات الشاشة — داخل جوالك</span></div>
+   <div class="step"><span class="num">3</span><span>نحفظها مرتبة في Google Drive داخل مجلد "ريفوكس"</span></div>
+   <div class="step"><span class="num">4</span><span>تحذفها أنت من تطبيق الصور — آبل ما تسمح للمواقع تحذف</span></div></div>
+  ${nav()}`,
+scan: () => `<div style="text-align:center;padding-top:80px"><div style="font-size:22px;font-weight:700">نفحص صورك…</div><p>${esc(S.msg)}</p><p class="sub">الفحص يصير داخل جوالك — صورك ما تطلع لأي سيرفر</p></div>`,
+review: () => { const list=S.items.filter(i=>i.cat===S.cat); const rm=S.items.filter(i=>i.remove);
+  return `<div class="row"><button class="btn2" data-v="home" style="width:auto;padding:0 14px;margin:0">رجوع</button><h1 style="flex:1;font-size:20px">راجع اختيارك</h1></div>
+  <div class="tabs" style="margin-top:12px">${Object.keys(CATS).map(c=>`<button class="tab ${c===S.cat?'on':''}" data-cat="${c}">${CATS[c][0]} (${S.items.filter(i=>i.cat===c).length})</button>`).join('')}</div>
+  <div class="sub" style="margin-top:6px">${CATS[S.cat][1]} — اضغط أي ملف لتغيير قرارك</div>
+  <div class="grid">${list.map(i=>{const k=S.items.indexOf(i);return `<button class="th ${i.remove?'':'keep'}" data-i="${k}" aria-label="${i.remove?'حذف':'إبقاء'}">${i.video?`<video src="${i.url}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${i.url}" alt="" loading="lazy">`}${i.best?'<span class="best">⭐ الأفضل</span>':''}<span class="size">${fmt(i.file.size)}</span><span class="tag" style="${i.remove?'background:#DC2626;color:#fff':'background:#fff;color:var(--acc)'}">${i.remove?'حذف':'إبقاء'}</span></button>`}).join('') || '<p class="sub">ما فيه شيء هنا</p>'}</div>`; },
+upload: () => `<div style="text-align:center;padding-top:60px"><div style="font-size:22px;font-weight:700">نحفظ ملفاتك في حسابك</div><p>${esc(S.msg)}</p><div class="bar"><i style="width:${S.prog}%"></i></div><p class="sub">خلّ الصفحة مفتوحة والجوال على الواي فاي</p></div>`,
+done: () => { const rm=S.items.filter(i=>i.remove&&i.ok); return `<div style="text-align:center;padding-top:30px"><div style="font-size:30px;font-weight:700">خلصنا ✅</div>
+  <p>انحفظ ${S.saved} ملف في Google Drive داخل مجلد "ريفوكس"${S.failed?` — و${S.failed} ما انحفظ`:''}</p></div>
+  ${rm.length?`<div class="card"><b>الخطوة الأخيرة: احذف ${rm.length} ملف من جوالك (توفير ${fmt(rm.reduce((a,i)=>a+i.file.size,0))})</b>
+   <p class="sub">آبل ما تسمح للمواقع تحذف من الصور، فهذي الملفات انحفظت وتقدر تحذفها بأمان:</p>
+   <div class="grid">${rm.slice(0,30).map(i=>`<div class="th">${i.video?`<video src="${i.url}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${i.url}" alt="">`}</div>`).join('')}</div>
+   <div class="step"><span class="num">1</span><span>افتح تطبيق <b>الصور</b></span></div><div class="step"><span class="num">2</span><span>اضغط <b>تحديد</b> واختر نفس الصور اللي فوق</span></div><div class="step"><span class="num">3</span><span>اضغط سلة المحذوفات 🗑️</span></div></div>`:''}
+  <button class="btn" data-v="home">الرئيسية</button>`; },
+restore: () => !S.rfiles ? (!S.rall ? `<div style="text-align:center;padding-top:80px"><b>ندوّر على ملفاتك المحفوظة…</b></div>`
+  : !S.rall.length ? `<h1>استرجاع</h1><p>ما لقينا ملفات محفوظة في حسابك.</p><button class="btn" data-v="home">الرئيسية</button>`
+  : (()=>{ const secs={}; S.rall.forEach(f=>(secs[f.sec] ||= []).push(f)); const sel=S.rall.filter(f=>S.rsel.has(f.sec));
+    return `<h1>استرجاع ملفاتي</h1><p class="sub">اختر وش تبي ترجّع، ثم أكّد</p>
+    <button class="card row" data-rall style="width:100%;text-align:right;border:2px solid ${S.rsel.size===Object.keys(secs).length?'var(--acc)':'transparent'}"><b style="flex:1">استرجع الكل</b><span class="sub">${S.rall.length} ملف · ${fmt(S.rall.reduce((a,f)=>a+f.size,0))}</span></button>
+    ${Object.keys(secs).sort().reverse().map(k=>`<button class="card row" data-rsec="${esc(k)}" style="width:100%;text-align:right;border:2px solid ${S.rsel.has(k)?'var(--acc)':'transparent'}"><span style="flex:1">${esc(k)}</span><span class="sub">${secs[k].length} ملف · ${fmt(secs[k].reduce((a,f)=>a+f.size,0))}</span></button>`).join('')}
+    <button class="btn" data-rgo ${sel.length?'':'disabled'}>${sel.length?`استرجع ${sel.length} ملف (${fmt(sel.reduce((a,f)=>a+f.size,0))})`:'اختر وش تبي ترجّع'}</button>`; })())
+  : false ? `<div style="text-align:center;padding-top:80px"><b>ندوّر على ملفاتك المحفوظة…</b></div>`
+  : !S.rfiles.length ? `<h1>استرجاع</h1><p>ما لقينا ملفات محفوظة في حسابك.</p><button class="btn" data-v="home">الرئيسية</button>`
+  : S.rdone>=S.rfiles.length ? `<div style="text-align:center;padding-top:40px"><div style="font-size:28px;font-weight:700">رجعت ملفاتك ✅</div><p>${S.rfiles.length} ملف</p></div><button class="btn" data-v="home">الرئيسية</button>`
+  : `<h1>استرجاع ملفاتي</h1><p class="sub">عندك ${S.rfiles.length} ملف (${fmt(S.rfiles.reduce((a,f)=>a+f.size,0))}). نرجّعها دفعات، 10 ملفات كل مرة.</p>
+  <div class="bar"><i style="width:${Math.round(S.rdone/S.rfiles.length*100)}%"></i></div><p class="sub">${S.rdone} من ${S.rfiles.length}</p>
+  ${S.rbusy?'<p>ننزّل الدفعة…</p>': S.rbatch.length ? `<button class="btn" data-share>احفظ ${S.rbatch.length} ملف في الصور</button><p class="note">اضغط ثم اختر «حفظ الصور»</p>` : `<button class="btn" data-next>نزّل الدفعة التالية</button>`}
+  <button class="btn2" data-v="home">إيقاف</button>`,
+vault: () => !S.vault ? `<h1>الخزنة السرية</h1><p class="sub">مشفّرة بكلمة سر تعرفها أنت بس — حتى حنا ما نقدر نفتحها. محفوظة في هذا المتصفح.</p>
+  <form id="vopen" class="card"><label for="vp">كلمة سر الخزنة</label><input id="vp" type="password" required autocomplete="current-password"><button class="btn">افتح</button></form>
+  <p class="note">لو نسيت كلمة السر ما أحد يقدر يرجّع المحتوى.</p>${nav()}`
+  : `<div class="row"><h1 style="flex:1">الخزنة</h1><button class="pill" data-lock>قفل</button></div>
+  <div class="card">${S.vault.map((x,k)=>`<div class="row" style="min-height:52px;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(x.t)}</span><span class="sub">${S.show===k?esc(x.v):'••••••'}</span><button class="pill" data-show="${k}">${S.show===k?'إخفاء':'إظهار'}</button><button class="pill" data-del="${k}">حذف</button></div>`).join('') || '<p class="sub">فاضية</p>'}
+  <form id="vadd" style="margin-top:10px"><label for="vt">الاسم (مثلاً: حساب OneDrive)</label><input id="vt" type="text" required><label for="vv">كلمة السر أو الرقم</label><input id="vv" type="password" required autocomplete="new-password"><button class="btn">حفظ في الخزنة</button></form></div>${nav()}`,
+about: () => `<h1>عن ريفوكس</h1><div class="card"><p>ريفوكس يلقط المكرر والمتشابه والمهزوز ولقطات الشاشة، ويحفظ ملفاتك مرتبة في حسابك أنت على Google Drive.</p>
+  <p class="sub">يشوف ويرفع الملفات اللي يحفظها هو بس — ما يقدر يشوف باقي ملفاتك. الفحص يصير داخل جوالك.</p>
+  ${S.token?`<button class="btn2" data-out>تسجيل الخروج من Google</button>`:''}</div>
+  <div class="card"><b>ما عندك حساب تخزين ثاني؟</b><a class="btn2" href="https://accounts.google.com/signup" target="_blank" rel="noopener">أنشئ حساب Google جديد</a><a class="btn2" href="https://signup.live.com" target="_blank" rel="noopener">أنشئ حساب OneDrive جديد</a><p class="note">بعد ما تسويه، احفظ كلمة السر في الخزنة</p></div>${nav()}`
+};
+function render(){
+  app.innerHTML = V[S.view]() + (S.alert ? `<div class="card" style="border:2px solid var(--warn)">${esc(S.alert)}<button class="btn2" data-x>تمام</button></div>` : '');
+  if (S.view==='review'){
+    const rm=S.items.filter(i=>i.remove);
+    footIn.innerHTML = `<div class="row"><span style="flex:1">نحفظ <b>${S.items.length}</b> ملف · للحذف بعدها ${rm.length}</span><b style="color:var(--acc)">${fmt(rm.reduce((a,i)=>a+i.file.size,0))}</b></div><button class="${S.token?'btn':'gbtn'}" data-save>${S.token?'احفظ في Google Drive':'<b>G</b>المتابعة مع Google والحفظ'}</button>`;
+    foot.classList.remove('hide');
+  } else foot.classList.add('hide');
+  const pick=document.getElementById('pick');
+  if (pick) pick.onchange = () => pick.files.length && analyze([...pick.files]);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.v){ S.view=d.v; S.alert=null; }
+  else if (d.cat) S.cat=d.cat;
+  else if (d.i!==undefined){ const it=S.items[+d.i]; it.remove=!it.remove; }
+  else if (d.save!==undefined){ save(); return; }
+  else if (d.restore!==undefined){ restore(); return; }
+  else if (d.rall!==undefined){ const all=[...new Set(S.rall.map(f=>f.sec))]; S.rsel = S.rsel.size===all.length ? new Set() : new Set(all); }
+  else if (d.rsec!==undefined){ S.rsel.has(d.rsec) ? S.rsel.delete(d.rsec) : S.rsel.add(d.rsec); }
+  else if (d.rgo!==undefined){ const sel=S.rall.filter(f=>S.rsel.has(f.sec)); if(!sel.length) return; if(!S.rconfirm){ S.rconfirm=true; S.alert=`نرجّع ${sel.length} ملف (${fmt(sel.reduce((a,f)=>a+f.size,0))})؟ اضغط الزر مرة ثانية للتأكيد.`; } else { S.rconfirm=false; S.alert=null; S.rfiles=sel; } }
+  else if (d.next!==undefined){ nextBatch(); return; }
+  else if (d.share!==undefined){ shareBatch(); return; }
+  else if (d.google!==undefined){ try { await signIn(); await quota(); } catch(_){ S.alert='ما تم الدخول، حاول مرة ثانية.'; } }
+  else if (d.x!==undefined) S.alert=null;
+  else if (d.lock!==undefined){ S.vault=null; S.vpass=null; S.show=null; }
+  else if (d.show!==undefined) S.show = S.show===+d.show ? null : +d.show;
+  else if (d.del!==undefined){ S.vault.splice(+d.del,1); await vaultSave(); }
+  else if (d.out!==undefined){ try{ google.accounts.oauth2.revoke(S.token,()=>{}); }catch(_){} S.token=null; }
+  else return;
+  render();
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.target.id==='vopen'){ const ok = await vaultOpen(document.getElementById('vp').value); if(!ok) S.alert='كلمة السر غلط'; render(); }
+  if (e.target.id==='vadd'){ S.vault.push({t:document.getElementById('vt').value.trim(), v:document.getElementById('vv').value}); await vaultSave(); render(); }
+});
+render();
+}
+</script>
+</body>
+</html>
