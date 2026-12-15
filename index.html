@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ريفوكس">
-<meta name="theme-color" content="#0F766E">
+<meta name="theme-color" content="#2563EB">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>ريفوكس – RIVOX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F7F9F8,#0E1513);--card:light-dark(#fff,#17211E);--ink:light-dark(#0F172A,#E8EEEC);--mute:light-dark(#475569,#9FB0AB);--line:light-dark(#E2E8F0,#26322E);--acc:#0F766E;--soft:light-dark(#E6F4F1,#143A35);--warn:#C2551F}
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FB,#0B1120);--card:light-dark(#fff,#111A2E);--ink:light-dark(#0F172A,#E6EAF5);--mute:light-dark(#64748B,#94A3B8);--line:light-dark(#E5E9F2,#1E293B);--acc:#2563EB;--soft:light-dark(#EAF0FE,#172554);--warn:#E11D48;--grad:linear-gradient(135deg,#4338CA 0%,#2563EB 55%,#06B6D4 100%);--mint:#10B981}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Arabic',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button,input,label.btn{font:inherit;color:inherit}
@@ -23,13 +24,21 @@ button:focus-visible,label.btn:focus-within{outline:3px solid #2E7DD7;outline-of
 h1{font-size:26px;margin:0;line-height:1.2}h2{font-size:16px;margin:20px 0 8px}
 .sub{color:var(--mute);font-size:13px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;width:100%;margin-top:12px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:16px;background:var(--grad);box-shadow:0 8px 20px rgba(37,99,235,.28);color:#fff;font-weight:700;width:100%;margin-top:12px;cursor:pointer}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;width:100%;margin-top:10px}
 .btn[disabled]{opacity:.5}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:26px;background:#fff;color:#1F1F1F;border:1px solid #747775;font-weight:600;width:100%;margin-top:12px}
 .gbtn b{color:#4285F4;font-size:20px}
 .pill{font-size:12px;font-weight:600;background:var(--soft);color:var(--acc);padding:4px 10px;border-radius:99px;white-space:nowrap}
-.big{width:200px;height:200px;border-radius:50%;background:var(--acc);color:#fff;margin:26px auto 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 34px rgba(15,118,110,.35);cursor:pointer}
+.hero{background:var(--grad);color:#fff;border-radius:26px;padding:22px;margin-top:16px;box-shadow:0 16px 34px rgba(37,99,235,.32);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:-40% -30% auto auto;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero small{opacity:.8;font-size:13px}.hero .val{font-size:clamp(30px,10vw,40px);font-weight:800;line-height:1.15;margin:4px 0}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:16px;background:#fff;color:#3730A3;font-weight:800;font-size:18px;margin-top:16px;cursor:pointer;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:42px;height:42px;border-radius:11px}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.qa button,.qa label{background:var(--card);border-radius:20px;padding:14px;text-align:right;display:flex;flex-direction:column;gap:8px;cursor:pointer;min-height:44px}
+.qa .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.qa b{font-size:15px}.qa span{font-size:12px;color:var(--mute)}
 .big b{font-size:22px}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
@@ -227,13 +236,16 @@ async function vaultOpen(pass){ let raw=null; try{ raw=localStorage.getItem('riv
 const nav = () => `<div class="row" style="justify-content:space-around;margin-top:22px;font-size:13px">
   <button data-v="home" class="${S.view==='home'?'pill':''}">الرئيسية</button><button data-v="vault" class="${S.view==='vault'?'pill':''}">الخزنة</button><button data-v="about" class="${S.view==='about'?'pill':''}">عن ريفوكس</button></div>`;
 const V = {
-home: () => `<div class="row"><h1 style="flex:1">ريفوكس</h1><span class="pill">${S.token ? (esc(S.email)||'Google متصل') : 'غير متصل'}</span></div>
-  <div class="sub">جوالك فاضي… وملفاتك بأمان في حسابك</div>
+home: () => `<div class="row"><div class="brand" style="flex:1"><img src="icon-192.png" alt=""><div><h1 style="font-size:22px">ريفوكس</h1><div class="sub">جوالك فاضي… وملفاتك بأمان</div></div></div><span class="pill" style="${S.token?'background:#D1FAE5;color:#047857':''}">${S.token ? 'متصل' : 'غير متصل'}</span></div>
   ${isAndroid ? `<a class="card row" href="${APK_URL}" style="text-decoration:none;color:inherit;border:2px solid var(--acc)"><b style="flex:1">عندك أندرويد؟ نزّل التطبيق الكامل</b><span class="pill">تنزيل</span></a>` : ''}
   ${S.token ? '' : `<button class="gbtn" data-google><b>G</b>المتابعة مع Google</button><div class="note">نحفظ ملفاتك في Google Drive حقك — نشوف الملفات اللي يحفظها التطبيق بس</div>`}
-  <label class="big" for="pick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><b>فضّي جوالي</b><span style="font-size:12px;opacity:.9">اختر صورك</span></label>
+  <div class="hero"><small>نظّف جوالك واحفظ ملفاتك في حسابك</small><div class="val">بضغطة وحدة</div><small>الفحص يصير داخل جوالك — صورك ما تطلع لأي سيرفر</small>
+  <label class="big" for="pick"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 5.3L20 9.5l-5.8 2.2L12 17l-2.2-5.3L4 9.5l5.8-2.2z"/></svg>فضّي جوالي</label></div>
   <input id="pick" type="file" accept="image/*,video/*" multiple class="hide">
-  <button class="btn2" data-restore>استرجع ملفاتي للجوال</button>
+  <div class="qa">
+   <label for="pick"><span class="ic" style="background:#EAF0FE;color:#2563EB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></span><b>تنظيف ذكي</b><span>المكرر والمهزوز</span></label>
+   <button data-restore><span class="ic" style="background:#CFFAFE;color:#0891B2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><b>استرجاع</b><span>رجّع ملفاتك</span></button>
+  </div>
   <div class="card"><b>كيف يشتغل على الآيفون؟</b>
    <div class="step"><span class="num">1</span><span>اضغط الزر واختر الصور والفيديو (تقدر تختار الكل)</span></div>
    <div class="step"><span class="num">2</span><span>نلقط المكرر والمتشابه والمهزوز ولقطات الشاشة — داخل جوالك</span></div>
